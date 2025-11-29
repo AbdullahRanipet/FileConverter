@@ -1,0 +1,86 @@
+@page
+@model FileConverter.Pages.Files.XmlListModel
+@{
+    ViewData["Title"] = "Imported Persons";
+}
+
+<h1>Imported Persons</h1>
+
+<div class="mb-3">
+    <a class="btn btn-outline-secondary" asp-page="/Files/XmlUpload">Back to upload</a>
+</div>
+
+<form method="get" class="row g-3 mb-3">
+    <div class="col-md-3">
+        <input asp-for="From" class="form-control" type="date" />
+    </div>
+    <div class="col-md-3">
+        <input asp-for="To" class="form-control" type="date" />
+    </div>
+    <div class="col-md-3">
+        <input asp-for="UnifiedNumber" class="form-control" placeholder="UnifiedNumber" />
+    </div>
+    <div class="col-md-3">
+        <input asp-for="FirstName" class="form-control" placeholder="FirstName" />
+    </div>
+    <div class="col-md-3 mt-2">
+        <input asp-for="LastNameEn" class="form-control" placeholder="LastNameEn" />
+    </div>
+    <div class="col-md-3 mt-2">
+        <input asp-for="PassportNumber" class="form-control" placeholder="PassportNumber" />
+    </div>
+    <div class="col-md-3 mt-2">
+        <input asp-for="EmiratesIDNumber" class="form-control" placeholder="EmiratesIDNumber" />
+    </div>
+
+    <div class="col-md-12 mt-2">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a class="btn btn-secondary ms-2" href="/Files/XmlList">Clear</a>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>TransactionDate</th>
+            <th>UnifiedNumber</th>
+            <th>FirstName</th>
+            <th>FirstNameEn</th>
+            <th>LastNameEn</th>
+            <th>PassportNumber</th>
+            <th>EmiratesIDNumber</th>
+            <th>UploadedFile</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var p in Model.Records)
+    {
+        <tr>
+            <td>@p.Id</td>
+            <td>@(p.TransactionDate?.ToString("dd/MM/yyyy HH:mm:ss") ?? "")</td>
+            <td>@p.UnifiedNumber</td>
+            <td>@p.FirstName</td>
+            <td>@p.FirstNameEn</td>
+            <td>@p.LastNameEn</td>
+            <td>@p.PassportNumber</td>
+            <td>@p.EmiratesIDNumber</td>
+            <td>@(p.UploadedFile?.FileName ?? "")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<nav aria-label="Page navigation">
+    <ul class="pagination">
+        @if (Model.PageIndex > 1)
+        {
+            <li class="page-item"><a class="page-link" href="?page=@(Model.PageIndex-1)&from=@(Model.From?.ToString("yyyy-MM-dd"))&to=@(Model.To?.ToString("yyyy-MM-dd"))&unified=@Model.UnifiedNumber&firstname=@Model.FirstName&lastname=@Model.LastNameEn&passport=@Model.PassportNumber&eid=@Model.EmiratesIDNumber">Previous</a></li>
+        }
+        <li class="page-item disabled"><span class="page-link">Page @Model.PageIndex</span></li>
+        @if (Model.HasMore)
+        {
+            <li class="page-item"><a class="page-link" href="?page=@(Model.PageIndex+1)&from=@(Model.From?.ToString("yyyy-MM-dd"))&to=@(Model.To?.ToString("yyyy-MM-dd"))&unified=@Model.UnifiedNumber&firstname=@Model.FirstName&lastname=@Model.LastNameEn&passport=@Model.PassportNumber&eid=@Model.EmiratesIDNumber">Next</a></li>
+        }
+    </ul>
+</nav>

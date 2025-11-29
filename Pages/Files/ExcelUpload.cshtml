@@ -1,0 +1,100 @@
+@page
+@model FileConverter.Pages.Files.ExcelUploadModel
+@{
+    ViewData["Title"] = "Upload Excel";
+}
+
+<h2>Upload Excel</h2>
+
+<form method="post" enctype="multipart/form-data" asp-page-handler="Parse" id="parseForm">
+    <div class="mb-2">
+        <label>Select template</label>
+        <select class="form-select" asp-for="SelectedTemplate">
+            @foreach (var t in Model.TemplateNames)
+            {
+                <option value="@t">@t</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-2">
+        <label>Select file</label>
+        @{
+            ViewData["InputName"] = "ExcelFile";
+            ViewData["Accept"] = ".xlsx,.xls";
+            ViewData["MaxBytes"] = 50L * 1024 * 1024; // 50MB
+        }
+        @await Html.PartialAsync("_UploadDropzone")
+    </div>
+
+    <div class="mb-3">
+        <button class="btn btn-primary" type="submit">Parse</button>
+    </div>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success">@Model.SuccessMessage</div>
+}
+
+@if (Model.Columns.Any())
+{
+    <h3>Preview</h3>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                @foreach (var c in Model.Columns)
+                {
+                    <th>@c</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    @foreach (var c in Model.Columns)
+                    {
+                        <td>@(r.TryGetValue(c, out var v) ? v : "")</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (Model.SelectedTemplate == "SDPolicy")
+    {
+        <h4>Column mappings (logical field -> source column)</h4>
+        <p>You can edit the JSON mapping if the auto-detected columns are not correct.</p>
+        <form method="post">
+            <input type="hidden" asp-for="ParsedJson" />
+            <input type="hidden" asp-for="SelectedTemplate" />
+            <input type="hidden" asp-for="SavedUploadedFileId" />
+            <div class="mb-2">
+                <label>Mapping JSON</label>
+                <textarea class="form-control" asp-for="MappingJson" rows="6"></textarea>
+            </div>
+            <div>
+                <button class="btn btn-success" type="submit" asp-page-handler="Save">Save to DB</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        <form method="post">
+            <input type="hidden" asp-for="ParsedJson" />
+            <input type="hidden" asp-for="SelectedTemplate" />
+            <input type="hidden" asp-for="SavedUploadedFileId" />
+            <button class="btn btn-success" type="submit" asp-page-handler="Save">Save to DB</button>
+        </form>
+    }
+}
+
+@section Scripts{
+    @* Dropzone partial provides scripts *@
+}
+

@@ -1,0 +1,61 @@
+/* Sidebar layout */
+.app-shell { min-height: 100vh; }
+.app-sidebar {
+  width: 260px;
+  background: linear-gradient(180deg, #0f172a 0%, #3b0764 100%); /* dark blue to purple */
+  color: #fff;
+  padding: 20px 10px;
+  position: relative;
+  transition: transform 0.25s ease-in-out;
+}
+.brand {
+  padding: 10px 15px;
+  font-weight: 700;
+  font-size: 18px;
+}
+.brand-link { color: #fff; text-decoration: none; }
+.menu { margin-top: 20px; }
+.menu ul { list-style: none; padding: 0; margin: 0; }
+.menu-item { margin-bottom: 6px; }
+
+/* distinct color pills for main items */
+.menu-item > a { display: block; color: #fff; padding: 10px 14px; text-decoration: none; border-radius: 8px; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.menu-item > a { background: linear-gradient(90deg,#1e3a8a,#8b5cf6); }
+.menu-item > a:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(139,92,246,0.18); }
+
+.menu-item.has-children > a.menu-toggle { background: linear-gradient(90deg,#0ea5b6,#7c3aed); }
+.menu-item.has-children > a.menu-toggle:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(124,58,237,0.18); }
+
+.menu-item.special > a { background: linear-gradient(90deg,#06b6d4,#0ea5b6); }
+
+.menu-item .submenu { margin-top: 6px; margin-left: 8px; max-height: 0; overflow: hidden; transition: max-height 0.2s ease; }
+.menu-item.open .submenu { max-height: 600px; }
+.submenu li a { color: #dfe8ff; padding: 8px 12px; display: block; border-radius: 6px; background: linear-gradient(90deg,#111827,#1f2937); }
+.submenu li a:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+.sidebar-footer { position: absolute; bottom: 20px; left: 20px; right: 20px; }
+
+.app-main { display: flex; flex-direction: column; min-height: 100vh; }
+.app-header { background: linear-gradient(90deg,#ffffff00,#ffffff00); padding: 10px 0; }
+.app-main .p-4 { padding: 20px; }
+
+/* Card styling */
+.card { border-radius: 12px; box-shadow: 0 6px 18px rgba(21, 32, 70, 0.08); }
+
+/* Backdrop */
+.sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; }
+.sidebar-backdrop.visible { display: block; }
+
+/* Mobile off-canvas */
+@media (max-width: 767px) {
+  .app-sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 1100; transform: translateX(-110%); }
+  .app-sidebar.open-mobile { transform: translateX(0%); }
+  .app-main { padding-top: 0; }
+  .sidebar-footer { position: static; margin-top: 20px; }
+}
+
+@media (min-width: 768px) {
+  .sidebar-backdrop { display: none !important; }
+}
+
+/* Prevent body scroll when sidebar open on mobile */
+.no-scroll { overflow: hidden; }

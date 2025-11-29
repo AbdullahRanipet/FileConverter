@@ -1,0 +1,4 @@
+.home-container { position: relative; padding: 2.5rem 1rem; }
+.home-logo-top { position: absolute; top: 1rem; right: 1rem; width:240px; height:auto; }
+@media (max-width: 576px) { .home-logo-top { width:100px; top:0.5rem; right:0.5rem; } }
+.home-center { text-align: center; padding-top: 2.5rem; }

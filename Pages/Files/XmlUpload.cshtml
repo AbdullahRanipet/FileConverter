@@ -1,0 +1,79 @@
+@page
+@model FileConverter.Pages.Files.XmlUploadModel
+@{
+    ViewData["Title"] = "Upload XML and Convert";
+}
+
+<h1>Upload XML (Person Register)</h1>
+
+<p>This page lets you upload the XML template at `wwwroot/files/xmlprtemplate.xml` (or any file matching the template), converts it to Excel or CSV and stores parsed records in the database (for "Person" type only).</p>
+
+<form method="post" enctype="multipart/form-data" id="uploadForm">
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+        @{
+            ViewData["InputName"] = "File";
+            ViewData["Accept"] = ".xml";
+            ViewData["MaxBytes"] = 10L * 1024 * 1024; // 10MB
+        }
+        @await Html.PartialAsync("_UploadDropzone")
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">File type</label>
+        <select class="form-select" asp-for="FileType">
+            <option value="Person">Person (save to DB)</option>
+            <option value="Other">Other (no DB save, only convert)</option>
+        </select>
+    </div>
+
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" asp-for="IncludeRawXml" id="includeRawXml" />
+        <label class="form-check-label" for="includeRawXml">Include Raw XML sheet (may increase file size)</label>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Export format</label>
+        <div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" asp-for="ExportAsCsv" value="false" id="exportExcel" checked />
+                <label class="form-check-label" for="exportExcel">Excel (.xlsx)</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" asp-for="ExportAsCsv" value="true" id="exportCsv" />
+                <label class="form-check-label" for="exportCsv">CSV</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3 small text-muted">Generated export is limited to 10 MB. If the file is larger it will not be provided; try excluding raw XML or export as CSV.</div>
+
+    <div>
+        <button type="submit" class="btn btn-primary">Upload and Process</button>
+        <a asp-page="/Files/XmlList" class="btn btn-secondary ms-2">View Records</a>
+    </div>
+</form>
+
+@{ ViewData["FormId"] = "uploadForm"; }
+@await Html.PartialAsync("_ProgressOverlay")
+
+@if (Model.ErrorMessage != null)
+{
+    <div class="alert alert-danger mt-3">@Model.ErrorMessage</div>
+}
+
+@if (Model.ExcelDownloadPath != null)
+{
+    <div class="alert alert-success mt-3">
+        Export generated: <a href="@Model.ExcelDownloadPath" target="_blank">Download</a>
+    </div>
+}
+
+@if (Model.ProcessedCount > 0)
+{
+    <div class="mt-3">Processed records: @Model.ProcessedCount</div>
+}
+
+@section Scripts{
+    @* Dropzone partial provides file handling scripts; progress overlay partial attaches to form submit *@
+}

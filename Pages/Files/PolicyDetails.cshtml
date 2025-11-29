@@ -1,0 +1,66 @@
+@page
+@model FileConverter.Pages.Files.PolicyDetailsModel
+@{
+    ViewData["Title"] = "Policy Details";
+}
+
+<h2>Policy Details</h2>
+
+<a asp-page="/Files/PoliciesList" class="btn btn-outline-secondary mb-3">Back to list</a>
+
+@if (Model.Policy == null)
+{
+    <div class="alert alert-warning">Policy not found.</div>
+}
+else
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">@Model.Policy.PolicyNumber</h5>
+            <p class="card-text">Owner: @Model.Policy.PolicyOwnerName (@Model.Policy.PolicyOwnerID)</p>
+            <p class="card-text">Plan: @Model.Policy.PlanName</p>
+            <p class="card-text">Start: @(Model.Policy.PolicyStartDate?.ToString("yyyy-MM-dd") ?? "")</p>
+            <p class="card-text">Expiry: @(Model.Policy.PolicyExpiryDate?.ToString("yyyy-MM-dd") ?? "")</p>
+            <p class="card-text">Uploaded File: 
+                @if (Model.Policy.UploadedFile != null)
+                {
+                    <a href="@Model.Policy.UploadedFile.Path" target="_blank">@Model.Policy.UploadedFile.FileName</a>
+                }
+                else
+                {
+                    <span>-</span>
+                }
+            </p>
+        </div>
+    </div>
+
+    <h4>Members</h4>
+    <table class="table table-sm table-striped">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Member Data (JSON)</th>
+                <th>Uploaded File</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Members.Count; i++)
+            {
+                <tr>
+                    <td>@(i+1)</td>
+                    <td><pre>@Model.Members[i].MemberJson</pre></td>
+                    <td>
+                        @if (Model.Members[i].UploadedFile != null)
+                        {
+                            <a href="@Model.Members[i].UploadedFile.Path" target="_blank">@Model.Members[i].UploadedFile.FileName</a>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

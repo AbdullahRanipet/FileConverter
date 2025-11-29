@@ -1,0 +1,77 @@
+@page
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Administrator")]
+@model UsersModel
+
+<h1>Users</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<form method="get" class="row g-3 mb-3">
+    <div class="col-md-6">
+        <input name="search" value="@Model.Search" class="form-control" placeholder="Search by email" />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+        <a class="btn btn-outline-secondary ms-2" asp-page="/Admin/Users">Clear</a>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>Locked</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var u in Model.Users)
+    {
+        <tr>
+            <td>@u.Email</td>
+            <td>@string.Join(", ", u.Roles)</td>
+            <td>@(u.IsLocked ? "Yes" : "No")</td>
+            <td>
+                <a class="btn btn-sm btn-primary" asp-page="/Admin/EditUser" asp-route-id="@u.Id">Edit</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<form method="post" asp-page="./Users" class="row g-3">
+    <div class="col-12">
+        <label class="form-label">Create new user</label>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="col-md-4">
+        <input asp-for="NewUser.Email" class="form-control" placeholder="Email" />
+        <span asp-validation-for="NewUser.Email" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <input asp-for="NewUser.Password" class="form-control" placeholder="Password" />
+        <span asp-validation-for="NewUser.Password" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <select asp-for="NewUser.Role" class="form-select">
+            @foreach (var r in Model.Roles)
+            {
+                <option value="@r">@r</option>
+            }
+        </select>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Create</button>
+    </div>
+</form>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+}

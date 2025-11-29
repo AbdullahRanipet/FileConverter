@@ -1,0 +1,23 @@
+@* Partial to show a processing overlay and attach to a form submit.*@
+@{
+    var formId = (string?)ViewData["FormId"] ?? "uploadForm";
+}
+
+<div id="progressOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:2000;">
+    <div style="position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); background:#fff; padding:20px; border-radius:6px; text-align:center; min-width:280px;">
+        <div class="spinner-border text-primary" role="status"></div>
+        <div class="mt-2">Processing... this may take a while for large files.</div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function(){
+            var form = document.getElementById('@formId');
+            var overlay = document.getElementById('progressOverlay');
+            if (form) {
+                form.addEventListener('submit', function(){ overlay.style.display = 'block'; });
+            }
+        })();
+    </script>
+}

@@ -1,0 +1,76 @@
+@page
+@model FileConverter.Pages.Files.PoliciesListModel
+@{
+    ViewData["Title"] = "Policies";
+}
+
+<h2>Policies</h2>
+
+@if (!Model.IsElevated)
+{
+    <div class="alert alert-info">Showing only policies uploaded by you.</div>
+}
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-8">
+        <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Search by policy number, owner or plan" />
+    </div>
+    <div class="col-md-4 text-end">
+        <button class="btn btn-primary" type="submit">Search</button>
+        <a class="btn btn-secondary ms-1" asp-page="/Files/PoliciesList">Clear</a>
+    </div>
+</form>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>Policy Number</th>
+            <th>Owner</th>
+            <th>Plan</th>
+            <th>Start</th>
+            <th>Expiry</th>
+            <th>Uploaded By</th>
+            <th>Uploaded File</th>
+            <th>Members</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model.Policies)
+        {
+            <tr>
+                <td><a asp-page="/Files/PolicyDetails" asp-route-id="@p.Id">@p.PolicyNumber</a></td>
+                <td>@p.PolicyOwnerName</td>
+                <td>@p.PlanName</td>
+                <td>@(p.Start?.ToString("yyyy-MM-dd") ?? "")</td>
+                <td>@(p.Expiry?.ToString("yyyy-MM-dd") ?? "")</td>
+                <td>@(string.IsNullOrEmpty(p.UploadedBy) ? "-" : p.UploadedBy)</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(p.UploadedFilePath))
+                    {
+                        <a href="@p.UploadedFilePath" target="_blank">@p.UploadedFileName</a>
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </td>
+                <td>@p.MembersCount</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<nav aria-label="Page navigation">
+    <ul class="pagination">
+        @if (Model.PageIndex > 1)
+        {
+            <li class="page-item"><a class="page-link" href="?pageIndex=@(Model.PageIndex - 1)&search=@Model.Search">Previous</a></li>
+        }
+        <li class="page-item disabled"><span class="page-link">Page @Model.PageIndex</span></li>
+        @if (Model.HasMore)
+        {
+            <li class="page-item"><a class="page-link" href="?pageIndex=@(Model.PageIndex + 1)&search=@Model.Search">Next</a></li>
+        }
+    </ul>
+</nav>
+

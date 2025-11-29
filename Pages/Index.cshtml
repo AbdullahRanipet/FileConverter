@@ -1,0 +1,18 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center mt-5">
+    <img src="~/images/mydubai.png" alt="Logo" style="max-width:240px;margin-bottom:20px;" />
+    <h1>Welcome to FileConverter</h1>
+    @if (!User?.Identity?.IsAuthenticated ?? false)
+    {
+        <p>Please <a asp-page="/Account/Login">login</a> to continue.</p>
+    }
+    else
+    {
+        <p>Go to <a asp-page="/Dashboard/Index">Dashboard</a></p>
+    }
+</div>

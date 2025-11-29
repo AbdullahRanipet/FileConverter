@@ -1,0 +1,39 @@
+@* Partial for a styled upload dropzone. Parameters in ViewData: "InputName" (string), "Accept" (string), "MaxBytes" (long, optional) *@
+@{
+    var inputName = (string?)ViewData["InputName"] ?? "File";
+    var accept = (string?)ViewData["Accept"] ?? "*/*";
+    var maxBytesObj = ViewData["MaxBytes"];
+    long? maxBytes = null;
+    if (maxBytesObj is long lb) maxBytes = lb;
+    var uid = "ud_" + System.Guid.NewGuid().ToString("N");
+    var fileInputId = "fileInput_" + uid;
+    var browseBtnId = "browseBtn_" + uid;
+    var dropZoneId = "dropZone_" + uid;
+    var fileInfoId = "fileInfo_" + uid;
+}
+
+<link rel="stylesheet" href="/css/upload-dropzone.css" />
+
+<div id="@dropZoneId" class="upload-dropzone text-center" role="button" tabindex="0" data-max-bytes="@(maxBytes.HasValue ? maxBytes.Value.ToString() : "")">
+    <div class="icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" fill="#3b82f6" viewBox="0 0 16 16">
+            <path d="M4.406 3.342A5.53 5.53 0 0 1 8 2c2.69 0 4.873 1.95 5.166 4.522A3.5 3.5 0 1 1 8.5 13H5a3.5 3.5 0 0 1-.594-6.658z"/>
+            <path fill-rule="evenodd" d="M7.646 5.146a.5.5 0 0 1 .708 0L10.5 7.293V1.5a.5.5 0 0 1 1 0v5.793l2.146-2.147a.5.5 0 1 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 0 1 0-.708z"/>
+        </svg>
+    </div>
+    <div class="title">Drag &amp; drop files here</div>
+    <div class="subtitle">or click to browse</div>
+    <div class="mt-2">
+        <button type="button" class="btn btn-primary btn-sm" id="@browseBtnId">Browse</button>
+    </div>
+    <input type="file" name="@inputName" id="@fileInputId" class="d-none" accept="@accept" />
+
+    <div class="file-info" id="@fileInfoId"></div>
+
+    @if (maxBytes.HasValue)
+    {
+        <div class="small text-muted mt-2">Max file size: @((maxBytes.Value / 1024 / 1024).ToString()) MB</div>
+    }
+</div>
+
+<script src="/js/upload-dropzone.js"></script>

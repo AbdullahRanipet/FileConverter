@@ -1,0 +1,72 @@
+@page
+@model FileConverter.Pages.Files.UploadModel
+@{
+    ViewData["Title"] = "Upload File";
+}
+
+<link rel="stylesheet" href="~/css/site.css" />
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col-md-8">
+            <h1 class="h3">Upload File</h1>
+            <p class="text-muted">Supported formats: JPG, PNG, PDF, XML, XLS, XLSX. Max 10MB.</p>
+        </div>
+        <div class="col-md-4 text-end align-self-center">
+            <a class="btn btn-outline-secondary" asp-page="/Files/List">View uploads</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data" id="uploadForm">
+                @Html.AntiForgeryToken()
+
+                @{
+                    ViewData["InputName"] = "File";
+                    ViewData["Accept"] = "image/*,application/pdf,.xml,.xls,.xlsx";
+                    ViewData["MaxBytes"] = 10L * 1024 * 1024; // 10MB
+                }
+                @await Html.PartialAsync("_UploadDropzone")
+
+                <div class="d-flex justify-content-end mt-3">
+                    <button type="submit" class="btn btn-success" id="uploadBtn">Upload</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    @if (Model.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">@Model.ErrorMessage</div>
+    }
+
+    @if (Model.SuccessMessage != null)
+    {
+        <div class="alert alert-success">@Model.SuccessMessage</div>
+        <dl class="row">
+            <dt class="col-sm-3">File name</dt>
+            <dd class="col-sm-9">@Model.SavedFile?.FileName</dd>
+
+            <dt class="col-sm-3">Extension</dt>
+            <dd class="col-sm-9">@Model.SavedFile?.Extension</dd>
+
+            <dt class="col-sm-3">Uploaded by</dt>
+            <dd class="col-sm-9">@(Model.SavedFile?.UploadedByEmail ?? "-")</dd>
+
+            <dt class="col-sm-3">Size (bytes)</dt>
+            <dd class="col-sm-9">@Model.SavedFile?.Size</dd>
+
+            <dt class="col-sm-3">Uploaded at (UTC)</dt>
+            <dd class="col-sm-9">@Model.SavedFile?.UploadedAt.ToString("u")</dd>
+
+            <dt class="col-sm-3">Path</dt>
+            <dd class="col-sm-9"><a href="@Model.SavedFile?.Path" target="_blank">Open file</a></dd>
+        </dl>
+    }
+</div>
+
+@section Scripts {
+    @* Partial provides its own script *@
+}

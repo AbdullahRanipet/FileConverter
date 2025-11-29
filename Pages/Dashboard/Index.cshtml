@@ -1,0 +1,78 @@
+@page
+@model FileConverter.Pages.Dashboard.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex align-items-center mb-3">
+    <img src="~/images/mydubai.png" alt="Logo" style="max-width:120px;margin-right:16px;" />
+    <h2 class="mb-0">Dashboard</h2>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Uploads</h5>
+                <p class="card-text display-6">@Model.TotalUploads</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Policies</h5>
+                <p class="card-text display-6">@Model.PoliciesCount</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Members</h5>
+                <p class="card-text display-6">@Model.MembersCount</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Uploads (last 7 days)</h5>
+                <canvas id="uploadsChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Latest Upload</h5>
+                <p>@Model.LatestUploadFileName</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.UploadsByDate.Select(x => x.Date)));
+        const data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.UploadsByDate.Select(x => x.Count)));
+
+        const ctx = document.getElementById('uploadsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Uploads',
+                    data: data,
+                    backgroundColor: 'rgba(54, 162, 235, 0.5)'
+                }]
+            },
+            options: {}
+        });
+    </script>
+}

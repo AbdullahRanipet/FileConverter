@@ -1,0 +1,80 @@
+@page
+@model FileConverter.Pages.Files.ListModel
+@{
+    ViewData["Title"] = "Uploaded Files";
+}
+
+<h1>Uploaded Files</h1>
+
+<div class="mb-3">
+    <a class="btn btn-outline-secondary" asp-page="/Files/Upload">Back to upload</a>
+</div>
+
+<form method="get" class="row g-3 mb-3">
+    <div class="col-md-3">
+        <input asp-for="Query" class="form-control" placeholder="Search by name" />
+    </div>
+    <div class="col-md-3">
+        <input asp-for="From" type="date" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <input asp-for="To" type="date" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <input asp-for="UserFilter" class="form-control" placeholder="Uploaded by (email)" />
+    </div>
+    <div class="col-md-12 mt-2">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a class="btn btn-secondary ms-2" asp-page="/Files/List">Clear</a>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>File name</th>
+            <th>Extension</th>
+            <th>Content type</th>
+            <th>Size</th>
+            <th>Uploaded At (UTC)</th>
+            <th>Uploaded By</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var f in Model.Files)
+    {
+        <tr>
+            <td>@f.Id</td>
+            <td>
+                <a href="@f.Path" target="_blank">@f.FileName</a>
+            </td>
+            <td>@f.Extension</td>
+            <td>@f.ContentType</td>
+            <td>@f.Size</td>
+            <td>@f.UploadedAt.ToString("u")</td>
+            <td>@(string.IsNullOrEmpty(f.UploadedByEmail) ? "-" : f.UploadedByEmail)</td>
+            <td><a class="btn btn-sm btn-outline-primary" href="@f.Path" target="_blank">Open</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<nav aria-label="Page navigation">
+    <ul class="pagination">
+        @if (Model.PageIndex > 1)
+        {
+            <li class="page-item">
+                <a class="page-link" href="?PageIndex=@(Model.PageIndex - 1)&Query=@Model.Query&From=@(Model.From?.ToString("yyyy-MM-dd"))&To=@(Model.To?.ToString("yyyy-MM-dd"))&UserFilter=@Model.UserFilter">Previous</a>
+            </li>
+        }
+        <li class="page-item disabled"><span class="page-link">Page @Model.PageIndex</span></li>
+        @if (Model.HasMore)
+        {
+            <li class="page-item">
+                <a class="page-link" href="?PageIndex=@(Model.PageIndex + 1)&Query=@Model.Query&From=@(Model.From?.ToString("yyyy-MM-dd"))&To=@(Model.To?.ToString("yyyy-MM-dd"))&UserFilter=@Model.UserFilter">Next</a>
+            </li>
+        }
+    </ul>
+</nav>

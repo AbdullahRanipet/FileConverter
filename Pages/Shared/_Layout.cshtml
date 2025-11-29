@@ -1,0 +1,132 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@using System
+@{
+    var path = Context.Request.Path.Value ?? string.Empty;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FileConverter</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/sidebar.css" asp-append-version="true" />
+</head>
+<body>
+@if (User?.Identity?.IsAuthenticated == true)
+{
+    <div class="app-shell d-flex" id="appShell">
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="brand">
+                <a class="brand-link" asp-area="" asp-page="/Index">FileConverter</a>
+            </div>
+            <nav class="menu">
+                <ul>
+                    <li class="menu-item">
+                        <a asp-page="/Dashboard/Index">Dashboard</a>
+                    </li>
+                    <li class="menu-item has-children">
+                        <a href="#" class="menu-toggle">File Uploads</a>
+                        <ul class="submenu">
+                            <li><a asp-page="/Files/Upload">Upload</a></li>
+                            <li><a asp-page="/Files/XmlUpload">XML Upload</a></li>
+                            <li><a asp-page="/Files/ExcelUpload">Excel Upload</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="menu-item">
+                        <a asp-page="/Files/PoliciesList">Policies</a>
+                    </li>
+
+                    <li class="menu-item">
+                        <a asp-page="/Files/List">Files</a>
+                    </li>
+
+                    @* Admin only menu *@
+                    @if (User.IsInRole("Administrator"))
+                    {
+                        <li class="menu-item">
+                            <a asp-page="/Admin/Users">Admin</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <partial name="_LoginPartial" />
+            </div>
+        </aside>
+
+        <div class="app-main flex-grow-1">
+            <header class="app-header border-bottom">
+                <div class="container-fluid">
+                    <div class="d-flex justify-content-between align-items-center py-2">
+                        <div class="d-flex align-items-center">
+                            <button class="btn btn-sm btn-outline-light d-md-none me-2 sidebar-toggle" type="button" aria-label="Toggle menu">☰</button>
+                            <h4 class="mb-0">@ViewData["Title"]</h4>
+                        </div>
+                        <div>
+                            <form method="post" asp-page="/SetLanguage" class="d-inline me-1">
+                                <input type="hidden" name="culture" value="en-US" />
+                                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                <button type="submit" class="btn btn-link">EN</button>
+                            </form>
+                            <form method="post" asp-page="/SetLanguage" class="d-inline me-3">
+                                <input type="hidden" name="culture" value="ar" />
+                                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                <button type="submit" class="btn btn-link">AR</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="p-4">
+                @RenderBody()
+            </main>
+
+            <footer class="border-top footer text-muted mt-3">
+                <div class="container">
+                    &copy; 2025 - FileConverter - <a asp-area="" asp-page="/Privacy">@Localizer["Privacy"]</a>
+                </div>
+            </footer>
+        </div>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+    </div>
+}
+else
+{
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-page="/Index">FileConverter</a>
+                <div class="d-flex">
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container mt-5">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted mt-3">
+        <div class="container">
+            &copy; 2025 - FileConverter - <a asp-area="" asp-page="/Privacy">@Localizer["Privacy"]</a>
+        </div>
+    </footer>
+}
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/sidebar.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
